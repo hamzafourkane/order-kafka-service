@@ -2,6 +2,20 @@
 
 Event-driven asynchronous order processing microservice built with **Spring Boot**, **Spring Kafka**, and **Apache Kafka**.
 
+## Follow an order
+
+```mermaid
+flowchart LR
+  A[POST /api/v1/orders] --> B[OrderEventProducer]
+  B -->|order ID as key| C[orders.created]
+  C --> D[inventory-service-group]
+  C --> E[notification-service-group]
+```
+
+Send one request from **API Usage**, then check both consumer logs for the same order ID. The groups advance their offsets independently. HTTP acceptance alone does not establish that either consumer has finished.
+
+Use JDK 21. Run `mvn test` for the controller, producer and topic configuration tests before trying the broker walkthrough.
+
 ## Overview
 
 When a client submits an order through the REST API, the service immediately acknowledges the request (`202 Accepted`) and publishes an `OrderEvent` to an Apache Kafka topic. Downstream services consume events independently and asynchronously:
